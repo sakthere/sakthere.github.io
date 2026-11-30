@@ -1,29 +1,31 @@
 import { Component } from '@angular/core';
+import { TelescopeComponent } from './telescope.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  imports: [TelescopeComponent],
   template: `
     <header class="site-header"><a class="wordmark" href="#top">ST<span>.</span></a><nav aria-label="Primary"><a href="#experience">Experience</a><a href="#work">Work</a><a href="#skills">Expertise</a><a href="#writing">Writing</a><a href="#contact">Contact</a></nav><div class="header-actions">
       <button type="button" class="theme-toggle" aria-label="Nordic Midnight dark mode" [attr.aria-pressed]="isDark()" (click)="toggleTheme()">
         <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.2A9 9 0 0 1 8.8 3.4 9 9 0 1 0 20.6 15.2Z"/></svg>
         <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
       </button>
-      @if (showConstellation) {
-        @for (pattern of [constellation]; track pattern) {
-        <svg class="theme-constellation" viewBox="0 0 300 165" aria-hidden="true" (animationend)="$event.target === $event.currentTarget && (showConstellation = false)">
-          <polyline class="constellation-lines" [attr.points]="constellation.path" pathLength="1"/>
-          <g class="constellation-stars">
-            @for (star of constellation.stars; track $index) {
-              <circle [attr.cx]="star[0]" [attr.cy]="star[1]" [attr.r]="$index % 3 === 0 ? 2.8 : 1.8"/>
+      @if (weather) {
+        @for (effect of [weather]; track effect) {
+          <svg class="theme-weather" viewBox="0 0 360 165" aria-hidden="true" (animationend)="$event.target === $event.currentTarget && (weather = null)">
+            @if (effect.dark) {
+              <g class="meteors">
+                <path d="M310 12 228 62m46-32-104 64m148-47-112 70m66-28-95 58M196 14 119 61"/>
+                <g class="meteor-heads"><circle cx="228" cy="62" r="2"/><circle cx="170" cy="94" r="2.5"/><circle cx="206" cy="117" r="2.4"/><circle cx="177" cy="147" r="1.8"/><circle cx="119" cy="61" r="1.8"/></g>
+              </g>
+            } @else {
+              <g class="breeze">
+                <path class="clouds" d="M109 63h115a12 12 0 0 0-9-20 19 19 0 0 0-34-6 22 22 0 0 0-41 4 17 17 0 0 0-31 22Zm103 54h83a10 10 0 0 0-7-17 16 16 0 0 0-29-4 18 18 0 0 0-33 4 11 11 0 0 0-14 17Z"/>
+                <path d="M40 83h108q15 0 15-9m-80 32h83q11 0 11 8M165 76h117m-24 58h58"/>
+              </g>
             }
-          </g>
-          <g class="constellation-dust">
-            @for (star of stardust; track $index) {
-              <circle [attr.cx]="star[0]" [attr.cy]="star[1]" [attr.r]="star[2]"/>
-            }
-          </g>
-        </svg>
+          </svg>
         }
       }
     </div></header>
@@ -31,7 +33,7 @@ import { Component } from '@angular/core';
       <section class="hero section">
         <div class="hero-copy">
           <p class="eyebrow">GURUGRAM, INDIA</p>
-          <h1>Saket Tiwari</h1>
+          <h1 class="hero-name" [class.shimmer-tap]="shimmerTap" (click)="shimmerName()" (animationend)="shimmerTap = false">Saket Tiwari</h1>
           <p class="hero-role">Full Stack .NET Developer · Angular, Azure & Applied AI</p>
           <p class="lede">I build enterprise applications from API to interface. At Accenture and Infosys, my work has spanned secure ASP.NET Core services, Angular workflows, and performance tuning for production systems. I also prototype AI features that help users explore data in natural language.</p>
           <div class="actions">
@@ -129,30 +131,27 @@ import { Component } from '@angular/core';
         </div>
         <p class="copy-status" [class.is-visible]="copyStatusVisible" role="status">{{ copyStatus }}</p><div class="social"><a href="https://www.linkedin.com/in/tiwarisaket3/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/sakthere" target="_blank" rel="noreferrer">GitHub</a><a [href]="resumeUrl" target="_blank">Resume</a></div></section>
     </main><footer><span>© 2026 Saket Tiwari</span><span>Full Stack .NET Developer · Azure & AI</span></footer>
+    <app-telescope/>
   `,
   styleUrl: '../styles.css'
 })
 export class AppComponent {
-  showConstellation = false;
-  private readonly patterns = [
-    [[25, 119], [68, 88], [114, 98], [155, 68], [211, 80], [250, 116], [193, 130], [155, 68]],
-    [[32, 72], [75, 38], [121, 78], [161, 29], [201, 72], [269, 47]],
-    [[48, 123], [91, 95], [117, 45], [173, 26], [224, 54], [208, 103], [149, 117], [91, 95]],
-    [[23, 101], [67, 110], [112, 80], [149, 91], [203, 54], [264, 37], [242, 85]],
-    [[40, 100], [82, 58], [133, 65], [174, 106], [224, 91], [255, 48], [224, 91], [240, 134]],
-  ];
-  private patternIndex = -1;
-  constellation = { path: '', stars: [] as number[][] };
-  stardust: number[][] = [];
+  shimmerTap = false;
+
+  shimmerName(): void {
+    if (this.isDark() && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.shimmerTap = true;
+    }
+  }
+
+  weather: { dark: boolean } | null = null;
   isDark(): boolean {
     return document.documentElement.dataset['theme'] === 'dark';
   }
 
   toggleTheme(): void {
     const theme = this.isDark() ? 'light' : 'dark';
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.revealConstellation();
-    }
+    this.weather = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : { dark: theme === 'dark' };
     document.documentElement.classList.add('theme-transition');
     document.documentElement.dataset['theme'] = theme;
     try {
@@ -162,16 +161,6 @@ export class AppComponent {
     }
   }
 
-  private revealConstellation(): void {
-    const choices = this.patterns.filter((_, index) => index !== this.patternIndex);
-    const stars = choices[Math.floor(Math.random() * choices.length)];
-    this.patternIndex = this.patterns.indexOf(stars);
-    this.constellation = { stars, path: stars.map(([x, y]) => `${x},${y}`).join(' ') };
-    this.stardust = Array.from({ length: 26 }, () => [
-      12 + Math.random() * 276, 10 + Math.random() * 145, .45 + Math.random() * .85,
-    ]);
-    this.showConstellation = true;
-  }
 
   readonly resumeUrl = 'assets/Saket-Tiwari-Resume.pdf?v=0c7021bb';
   readonly email = 'tiwarisaket3@gmail.com';

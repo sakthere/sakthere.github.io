@@ -25,53 +25,71 @@
   gap: 1rem;
 }
 
-.theme-constellation {
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-theme="dark"] .hero-name {
+    width: fit-content;
+    background-image: linear-gradient(105deg, #E9F0F7 35%, #8CB6E0 43%, #FFFFFF 48%, #D8F4FF 52%, #A9CBEF 56%, #E9F0F7 65%);
+    background-size: 240% 100%;
+    background-position: 100% center;
+    background-clip: text;
+    color: transparent;
+  }
+
+  :root[data-theme="dark"] .hero-name.shimmer-tap {
+    animation: blue-hour-shimmer 850ms ease-in-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :root[data-theme="dark"] .hero-name:hover {
+      animation: blue-hour-shimmer 850ms ease-in-out;
+    }
+  }
+
+  @keyframes blue-hour-shimmer {
+    from { background-position: 100% center; filter: none; }
+    48% { filter: drop-shadow(0 0 6px #A9CBEF70); }
+    to { background-position: 0 center; filter: none; }
+  }
+}
+
+.theme-weather {
   position: absolute;
   z-index: 2;
   inset-inline-end: 0;
   top: 100%;
-  width: min(24rem, 85vw);
+  width: min(28rem, 88vw);
   height: auto;
-  overflow: visible;
   pointer-events: none;
   color: var(--color-accent);
-  transform-origin: 85% 0;
-  animation: constellation-reveal 1550ms ease-out both;
-}
-
-.constellation-lines {
   fill: none;
   stroke: currentColor;
-  stroke-width: .75;
-  opacity: .55;
-  stroke-dasharray: 1;
-  animation: constellation-trace 640ms ease-out both;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+  animation: weather-reveal 1400ms ease-out both;
 }
 
-.constellation-stars {
-  fill: currentColor;
-  filter: drop-shadow(0 0 4px currentColor);
+.meteors { filter: drop-shadow(0 0 4px currentColor); animation: meteor-sweep 1400ms ease-out both; }
+.meteor-heads { fill: currentColor; stroke: none; }
+.breeze { animation: cloud-drift 1400ms ease-out both; }
+.clouds { fill: var(--color-surface); }
+
+@keyframes weather-reveal {
+  0%, 100% { opacity: 0; }
+  24%, 55% { opacity: .95; }
 }
 
-.constellation-dust {
-  fill: currentColor;
-  opacity: .45;
+@keyframes meteor-sweep {
+  from { transform: translate(70px, -40px); }
+  to { transform: translate(-45px, 28px); }
 }
 
-@keyframes constellation-trace {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes constellation-reveal {
-  0% { opacity: 0; transform: translateY(-5px) scale(.86); }
-  26% { opacity: 1; transform: translateY(0) scale(1); }
-  56% { opacity: .9; }
-  100% { opacity: 0; transform: translateY(3px) scale(1.02); }
+@keyframes cloud-drift {
+  from { transform: translateX(38px); }
+  to { transform: translateX(-28px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .theme-constellation { display: none; }
+  .theme-weather { display: none; }
 }
 
 :root[data-theme="dark"] .work {
