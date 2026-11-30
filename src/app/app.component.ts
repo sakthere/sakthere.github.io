@@ -9,6 +9,23 @@ import { Component } from '@angular/core';
         <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.2A9 9 0 0 1 8.8 3.4 9 9 0 1 0 20.6 15.2Z"/></svg>
         <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
       </button>
+      @if (showConstellation) {
+        @for (pattern of [constellation]; track pattern) {
+        <svg class="theme-constellation" viewBox="0 0 300 165" aria-hidden="true" (animationend)="$event.target === $event.currentTarget && (showConstellation = false)">
+          <polyline class="constellation-lines" [attr.points]="constellation.path" pathLength="1"/>
+          <g class="constellation-stars">
+            @for (star of constellation.stars; track $index) {
+              <circle [attr.cx]="star[0]" [attr.cy]="star[1]" [attr.r]="$index % 3 === 0 ? 2.8 : 1.8"/>
+            }
+          </g>
+          <g class="constellation-dust">
+            @for (star of stardust; track $index) {
+              <circle [attr.cx]="star[0]" [attr.cy]="star[1]" [attr.r]="star[2]"/>
+            }
+          </g>
+        </svg>
+        }
+      }
     </div></header>
     <main id="top">
       <section class="hero section">
@@ -116,12 +133,26 @@ import { Component } from '@angular/core';
   styleUrl: '../styles.css'
 })
 export class AppComponent {
+  showConstellation = false;
+  private readonly patterns = [
+    [[25, 119], [68, 88], [114, 98], [155, 68], [211, 80], [250, 116], [193, 130], [155, 68]],
+    [[32, 72], [75, 38], [121, 78], [161, 29], [201, 72], [269, 47]],
+    [[48, 123], [91, 95], [117, 45], [173, 26], [224, 54], [208, 103], [149, 117], [91, 95]],
+    [[23, 101], [67, 110], [112, 80], [149, 91], [203, 54], [264, 37], [242, 85]],
+    [[40, 100], [82, 58], [133, 65], [174, 106], [224, 91], [255, 48], [224, 91], [240, 134]],
+  ];
+  private patternIndex = -1;
+  constellation = { path: '', stars: [] as number[][] };
+  stardust: number[][] = [];
   isDark(): boolean {
     return document.documentElement.dataset['theme'] === 'dark';
   }
 
   toggleTheme(): void {
     const theme = this.isDark() ? 'light' : 'dark';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.revealConstellation();
+    }
     document.documentElement.classList.add('theme-transition');
     document.documentElement.dataset['theme'] = theme;
     try {
@@ -129,6 +160,17 @@ export class AppComponent {
     } catch {
       // The toggle works for this visit without storage.
     }
+  }
+
+  private revealConstellation(): void {
+    const choices = this.patterns.filter((_, index) => index !== this.patternIndex);
+    const stars = choices[Math.floor(Math.random() * choices.length)];
+    this.patternIndex = this.patterns.indexOf(stars);
+    this.constellation = { stars, path: stars.map(([x, y]) => `${x},${y}`).join(' ') };
+    this.stardust = Array.from({ length: 26 }, () => [
+      12 + Math.random() * 276, 10 + Math.random() * 145, .45 + Math.random() * .85,
+    ]);
+    this.showConstellation = true;
   }
 
   readonly resumeUrl = 'assets/Saket-Tiwari-Resume.pdf?v=0c7021bb';

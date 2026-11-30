@@ -19,9 +19,59 @@
 }
 
 .header-actions {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.theme-constellation {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 0;
+  top: 100%;
+  width: min(24rem, 85vw);
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--color-accent);
+  transform-origin: 85% 0;
+  animation: constellation-reveal 1550ms ease-out both;
+}
+
+.constellation-lines {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .75;
+  opacity: .55;
+  stroke-dasharray: 1;
+  animation: constellation-trace 640ms ease-out both;
+}
+
+.constellation-stars {
+  fill: currentColor;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.constellation-dust {
+  fill: currentColor;
+  opacity: .45;
+}
+
+@keyframes constellation-trace {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes constellation-reveal {
+  0% { opacity: 0; transform: translateY(-5px) scale(.86); }
+  26% { opacity: 1; transform: translateY(0) scale(1); }
+  56% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(3px) scale(1.02); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-constellation { display: none; }
 }
 
 :root[data-theme="dark"] .work {
