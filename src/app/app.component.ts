@@ -18,7 +18,7 @@ import { Component } from '@angular/core';
           <p class="hero-role">Full Stack .NET Developer · Angular, Azure & Applied AI</p>
           <p class="lede">I build enterprise applications from API to interface. At Accenture and Infosys, my work has spanned secure ASP.NET Core services, Angular workflows, and performance tuning for production systems. I also prototype AI features that help users explore data in natural language.</p>
           <div class="actions">
-            <a class="button" href="assets/Saket-Tiwari-Resume.pdf" download>Download résumé</a>
+            <a class="button" [href]="resumeUrl" download>Download résumé</a>
             <a class="text-link" href="#contact">Let’s work together</a>
           </div>
         </div>
@@ -110,7 +110,7 @@ import { Component } from '@angular/core';
           <button type="button" class="button" (click)="copyEmail()">Copy email address</button>
           <a class="text-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tiwarisaket3%40gmail.com" target="_blank" rel="noopener noreferrer">Compose in Gmail</a>
         </div>
-        <p class="copy-status" [class.is-visible]="copyStatusVisible" role="status">{{ copyStatus }}</p><div class="social"><a href="https://www.linkedin.com/in/tiwarisaket3/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/sakthere" target="_blank" rel="noreferrer">GitHub</a><a href="assets/Saket-Tiwari-Resume.pdf" target="_blank">Resume</a></div></section>
+        <p class="copy-status" [class.is-visible]="copyStatusVisible" role="status">{{ copyStatus }}</p><div class="social"><a href="https://www.linkedin.com/in/tiwarisaket3/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/sakthere" target="_blank" rel="noreferrer">GitHub</a><a [href]="resumeUrl" target="_blank">Resume</a></div></section>
     </main><footer><span>© 2026 Saket Tiwari</span><span>Full Stack .NET Developer · Azure & AI</span></footer>
   `,
   styleUrl: '../styles.css'
@@ -131,6 +131,7 @@ export class AppComponent {
     }
   }
 
+  readonly resumeUrl = 'assets/Saket-Tiwari-Resume.pdf?v=0c7021bb';
   readonly email = 'tiwarisaket3@gmail.com';
   copyStatus = '';
   copyStatusVisible = false;
