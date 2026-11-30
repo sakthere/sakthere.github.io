@@ -1,10 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <script>
+  const root = document.documentElement;
+  root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   try {
     const theme = localStorage.getItem('portfolio-theme');
-    if (theme === 'dark' || theme === 'light') document.documentElement.dataset.theme = theme;
+    if (theme === 'dark' || theme === 'light') {
+      root.dataset.theme = theme;
+      root.dataset.themeSource = 'manual';
+    }
   } catch {
-    // Keep the default light theme when storage is unavailable.
+    // Keep following the device theme when storage is unavailable.
   }
 </script>
 <title>Saket Tiwari | Full Stack .NET Developer</title><base href="/"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Saket Tiwari — Full Stack .NET Developer specializing in ASP.NET Core, Angular, Azure, and Generative AI."><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet"></head><body><app-root></app-root></body></html>

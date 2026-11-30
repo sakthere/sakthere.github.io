@@ -1,12 +1,23 @@
-import { Component } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, HostListener, inject } from '@angular/core';
 import { TelescopeComponent } from './telescope.component';
+import { FireworksComponent } from './fireworks.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [TelescopeComponent],
+  imports: [TelescopeComponent, FireworksComponent],
   template: `
-    <header class="site-header"><a class="wordmark" href="#top">ST<span>.</span></a><nav aria-label="Primary"><a href="#experience">Experience</a><a href="#work">Work</a><a href="#skills">Expertise</a><a href="#writing">Writing</a><a href="#contact">Contact</a></nav><div class="header-actions">
+    <header class="site-header">
+      <a class="wordmark" href="#top">ST<span>.</span></a>
+      <button type="button" class="nav-toggle" aria-controls="primary-nav" [attr.aria-expanded]="navOpen" (click)="navOpen = !navOpen">
+        <span aria-hidden="true">☰</span> Menu
+      </button>
+      <nav id="primary-nav" class="portfolio-nav" aria-label="Primary" [class.nav-open]="navOpen">
+        @for (section of sections; track section.id) {
+          <a [href]="'#' + section.id" [attr.aria-current]="activeSection === section.id ? 'location' : null" (click)="goToSection($event, section.id)">{{ section.label }}</a>
+        }
+      </nav>
+      <div class="header-actions">
       <button type="button" class="theme-toggle" aria-label="Nordic Midnight dark mode" [attr.aria-pressed]="isDark()" (click)="toggleTheme()">
         <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.2A9 9 0 0 1 8.8 3.4 9 9 0 1 0 20.6 15.2Z"/></svg>
         <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
@@ -37,12 +48,12 @@ import { TelescopeComponent } from './telescope.component';
           <p class="hero-role">Full Stack .NET Developer · Angular, Azure & Applied AI</p>
           <p class="lede">I build enterprise applications from API to interface. At Accenture and Infosys, my work has spanned secure ASP.NET Core services, Angular workflows, and performance tuning for production systems. I also prototype AI features that help users explore data in natural language.</p>
           <div class="actions">
-            <a class="button" [href]="resumeUrl" download>Download résumé</a>
+            <a class="button" [href]="resumeUrl" download (click)="celebrateDownload($event, fireworks)">Download résumé</a>
             <a class="text-link" href="#contact">Let’s work together</a>
           </div>
         </div>
         <div class="portrait-wrap">
-          <img src="assets/saket-tiwari-navy-suit.png" alt="Saket Tiwari in a navy suit" class="portrait" width="1086" height="1131" fetchpriority="high">
+          <img src="assets/saket-tiwari-navy-suit.webp" alt="Saket Tiwari in a navy suit" class="portrait" width="800" height="833" fetchpriority="high">
         </div>
       </section>
       <section class="proof section recruiter-proof" aria-label="Fleet platform results at Accenture">
@@ -123,7 +134,7 @@ import { TelescopeComponent } from './telescope.component';
         </div>
         <p class="writing-footer"><a class="writing-cta" href="https://medium.com/&#64;tiwarisaket3" target="_blank" rel="noopener noreferrer">View all articles on Medium</a></p>
       </section>
-      <section class="section recognition"><p class="eyebrow">05 / RECOGNITION & EDUCATION</p><div><h2>Thoughtful delivery,<br>recognized impact.</h2><div class="recognition-list"><p><strong>Client appreciation</strong><span>Accenture · Critical production fixes</span></p><p><strong>Insta Award</strong><span>Infosys · Consistent high performance</span></p><p><strong>B.Tech (Honours), Computer Science and Engineering</strong><span>Dr. APJ Abdul Kalam Technical University · 2018–2022 · 8.0/10</span></p></div></div></section>
+      <section id="recognition" class="section recognition"><p class="eyebrow">05 / RECOGNITION & EDUCATION</p><div><h2>Thoughtful delivery,<br>recognized impact.</h2><div class="recognition-list"><p><strong>Client appreciation</strong><span>Accenture · Critical production fixes</span></p><p><strong>Insta Award</strong><span>Infosys · Consistent high performance</span></p><p><strong>B.Tech (Honours), Computer Science and Engineering</strong><span>Dr. APJ Abdul Kalam Technical University · 2018–2022 · 8.0/10</span></p></div></div></section>
       <section id="contact" class="contact"><p class="eyebrow">06 / CONTACT</p><h2>Have an important system to build?</h2><p>I’m open to conversations about full-stack engineering, Azure architecture, and AI-enabled product work.</p><a class="contact-email" href="mailto:tiwarisaket3&#64;gmail.com">{{ email }}</a>
         <div class="contact-actions">
           <button type="button" class="button" (click)="copyEmail()">Copy email address</button>
@@ -132,14 +143,79 @@ import { TelescopeComponent } from './telescope.component';
         <p class="copy-status" [class.is-visible]="copyStatusVisible" role="status">{{ copyStatus }}</p><div class="social"><a href="https://www.linkedin.com/in/tiwarisaket3/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/sakthere" target="_blank" rel="noreferrer">GitHub</a><a [href]="resumeUrl" target="_blank">Resume</a></div></section>
     </main><footer><span>© 2026 Saket Tiwari</span><span>Full Stack .NET Developer · Azure & AI</span></footer>
     <app-telescope/>
+    <app-fireworks #fireworks/>
   `,
   styleUrl: '../styles.css'
 })
 export class AppComponent {
+  celebrateDownload(event: MouseEvent, fireworks: FireworksComponent): void {
+    try {
+      const button = event.currentTarget as HTMLAnchorElement;
+      const bounds = button.getBoundingClientRect();
+      fireworks.launch(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+    } catch {
+      // The native download proceeds if the optional effect fails.
+    }
+  }
+
+  readonly sections = [
+    { id: 'experience', label: 'Experience' }, { id: 'work', label: 'Work' },
+    { id: 'skills', label: 'Expertise' }, { id: 'writing', label: 'Writing' },
+    { id: 'recognition', label: 'Recognition' }, { id: 'contact', label: 'Contact' },
+  ];
+  activeSection = '';
+  navOpen = false;
+  private readonly systemTheme = matchMedia('(prefers-color-scheme: dark)');
+
+  constructor() {
+    const onSystemThemeChange = (event: MediaQueryListEvent) => {
+      const root = document.documentElement;
+      if (root.dataset['themeSource'] !== 'manual') {
+        root.dataset['theme'] = event.matches ? 'dark' : 'light';
+      }
+    };
+    this.systemTheme.addEventListener('change', onSystemThemeChange);
+    inject(DestroyRef).onDestroy(() => this.systemTheme.removeEventListener('change', onSystemThemeChange));
+    afterNextRender(() => this.updateActiveSection());
+  }
+
+  @HostListener('window:scroll')
+  @HostListener('window:resize')
+  @HostListener('window:hashchange')
+  updateActiveSection(): void {
+    let active = '';
+    const readingLine = Math.min(180, innerHeight * .28);
+    for (const section of this.sections) {
+      const target = document.getElementById(section.id);
+      if (target && target.getBoundingClientRect().top <= readingLine) active = section.id;
+    }
+    if (scrollY > 0 && scrollY + innerHeight >= document.documentElement.scrollHeight - 4) active = 'contact';
+    this.activeSection = active;
+  }
+
+  @HostListener('document:keydown.escape')
+  closeMenu(): void {
+    if (!this.navOpen) return;
+    this.navOpen = false;
+    document.querySelector<HTMLButtonElement>('.nav-toggle')?.focus();
+  }
+
+  goToSection(event: MouseEvent, id: string): void {
+    if (!this.navOpen || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const section = document.getElementById(id);
+    if (!section) return;
+    event.preventDefault();
+    this.navOpen = false;
+    section.tabIndex = -1;
+    section.focus({ preventScroll: true });
+    if (location.hash === '#' + id) section.scrollIntoView();
+    else location.hash = id;
+  }
+
   shimmerTap = false;
 
   shimmerName(): void {
-    if (this.isDark() && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.shimmerTap = true;
     }
   }
@@ -154,6 +230,7 @@ export class AppComponent {
     this.weather = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : { dark: theme === 'dark' };
     document.documentElement.classList.add('theme-transition');
     document.documentElement.dataset['theme'] = theme;
+    document.documentElement.dataset['themeSource'] = 'manual';
     try {
       localStorage.setItem('portfolio-theme', theme);
     } catch {

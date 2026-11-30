@@ -26,6 +26,27 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  :root:not([data-theme="dark"]) .hero-name { position: relative; width: fit-content; }
+  :root:not([data-theme="dark"]) .hero-name::after {
+    position: absolute;
+    content: "";
+    inset: auto 2% -.06em;
+    height: 2px;
+    background: var(--color-accent);
+    opacity: 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+  }
+  :root:not([data-theme="dark"]) .hero-name.shimmer-tap::after { animation: daylight-sweep 850ms ease-out; }
+  @media (hover: hover) and (pointer: fine) {
+    :root:not([data-theme="dark"]) .hero-name:hover::after { animation: daylight-sweep 850ms ease-out; }
+  }
+  @keyframes daylight-sweep {
+    0% { opacity: 0; transform: scaleX(0); }
+    55% { opacity: .7; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(1); }
+  }
   :root[data-theme="dark"] .hero-name {
     width: fit-content;
     background-image: linear-gradient(105deg, #E9F0F7 35%, #8CB6E0 43%, #FFFFFF 48%, #D8F4FF 52%, #A9CBEF 56%, #E9F0F7 65%);
@@ -71,7 +92,12 @@
 .meteors { filter: drop-shadow(0 0 4px currentColor); animation: meteor-sweep 1400ms ease-out both; }
 .meteor-heads { fill: currentColor; stroke: none; }
 .breeze { animation: cloud-drift 1400ms ease-out both; }
-.clouds { fill: var(--color-surface); }
+.clouds {
+  fill: var(--color-accent-subtle);
+  stroke: var(--color-accent-hover);
+  stroke-width: 1.3;
+  filter: drop-shadow(0 3px 4px #182B3A24);
+}
 
 @keyframes weather-reveal {
   0%, 100% { opacity: 0; }
