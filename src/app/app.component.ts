@@ -48,7 +48,7 @@ import { FireworksComponent } from './fireworks.component';
           <p class="hero-role">Full Stack .NET Developer · Angular, Azure & Applied AI</p>
           <p class="lede">I build enterprise applications from API to interface. At Accenture and Infosys, my work has spanned secure ASP.NET Core services, Angular workflows, and performance tuning for production systems. I also prototype AI features that help users explore data in natural language.</p>
           <div class="actions">
-            <a class="button" [href]="resumeUrl" download (click)="celebrateDownload($event, fireworks)">Download résumé</a>
+            <a class="button" [href]="resumeUrl" download (click)="launchFireworks($event, fireworks)">Download résumé</a>
             <a class="text-link" href="#contact">Let’s work together</a>
           </div>
         </div>
@@ -137,7 +137,7 @@ import { FireworksComponent } from './fireworks.component';
       <section id="recognition" class="section recognition"><p class="eyebrow">05 / RECOGNITION & EDUCATION</p><div><h2>Thoughtful delivery,<br>recognized impact.</h2><div class="recognition-list"><p><strong>Client appreciation</strong><span>Accenture · Critical production fixes</span></p><p><strong>Insta Award</strong><span>Infosys · Consistent high performance</span></p><p><strong>B.Tech (Honours), Computer Science and Engineering</strong><span>Dr. APJ Abdul Kalam Technical University · 2018–2022 · 8.0/10</span></p></div></div></section>
       <section id="contact" class="contact"><p class="eyebrow">06 / CONTACT</p><h2>Have an important system to build?</h2><p>I’m open to conversations about full-stack engineering, Azure architecture, and AI-enabled product work.</p><a class="contact-email" href="mailto:tiwarisaket3&#64;gmail.com">{{ email }}</a>
         <div class="contact-actions">
-          <button type="button" class="button" (click)="copyEmail()">Copy email address</button>
+          <button type="button" class="button" (click)="copyEmail(); launchFireworks($event, fireworks)">Copy email address</button>
           <a class="text-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tiwarisaket3%40gmail.com" target="_blank" rel="noopener noreferrer">Compose in Gmail</a>
         </div>
         <p class="copy-status" [class.is-visible]="copyStatusVisible" role="status">{{ copyStatus }}</p><div class="social"><a href="https://www.linkedin.com/in/tiwarisaket3/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/sakthere" target="_blank" rel="noreferrer">GitHub</a><a [href]="resumeUrl" target="_blank">Resume</a></div></section>
@@ -148,13 +148,13 @@ import { FireworksComponent } from './fireworks.component';
   styleUrl: '../styles.css'
 })
 export class AppComponent {
-  celebrateDownload(event: MouseEvent, fireworks: FireworksComponent): void {
+  launchFireworks(event: MouseEvent, fireworks: FireworksComponent): void {
     try {
-      const button = event.currentTarget as HTMLAnchorElement;
+      const button = event.currentTarget as HTMLElement;
       const bounds = button.getBoundingClientRect();
       fireworks.launch(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
     } catch {
-      // The native download proceeds if the optional effect fails.
+      // The optional effect must not interfere with the download or clipboard action.
     }
   }
 
