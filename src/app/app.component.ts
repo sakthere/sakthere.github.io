@@ -1,6 +1,7 @@
-import { afterNextRender, Component, DestroyRef, HostListener, inject } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, HostListener, inject, NgZone } from '@angular/core';
 import { TelescopeComponent } from './telescope.component';
 import { FireworksComponent } from './fireworks.component';
+import { installVisualPolish } from './visual-polish';
 
 @Component({
   selector: 'app-root',
@@ -48,7 +49,7 @@ import { FireworksComponent } from './fireworks.component';
           <p class="hero-role">Full Stack .NET Developer · Angular, Azure & Applied AI</p>
           <p class="lede">I build enterprise applications from API to interface. At Accenture and Infosys, my work has spanned secure ASP.NET Core services, Angular workflows, and performance tuning for production systems. I also prototype AI features that help users explore data in natural language.</p>
           <div class="actions">
-            <a class="button" [href]="resumeUrl" download (click)="launchFireworks($event, fireworks)">Download résumé</a>
+            <a class="button" [href]="resumeUrl" download (click)="launchFireworks($event, fireworks)">Download résumé<svg class="button-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></a>
             <a class="text-link" href="#contact">Let’s work together</a>
           </div>
         </div>
@@ -57,9 +58,9 @@ import { FireworksComponent } from './fireworks.component';
         </div>
       </section>
       <section class="proof section recruiter-proof" aria-label="Fleet platform results at Accenture">
-        <article><strong>50K+</strong><span>monthly active users on the fleet-management platform</span></article>
-        <article><strong>~30%</strong><span>lower P95 latency on a high-traffic transaction flow</span></article>
-        <article><strong>25%</strong><span>less SQL query time on large transactional tables</span></article>
+        <article><strong><span class="metric-value">50K+</span><span class="metric-animation" aria-hidden="true"></span></strong><span>monthly active users on the fleet-management platform</span></article>
+        <article><strong><span class="metric-value">~30%</span><span class="metric-animation" aria-hidden="true"></span></strong><span>lower P95 latency on a high-traffic transaction flow</span></article>
+        <article><strong><span class="metric-value">25%</span><span class="metric-animation" aria-hidden="true"></span></strong><span>less SQL query time on large transactional tables</span></article>
       </section>
       <section id="experience" class="section experience"><div class="section-intro"><p class="eyebrow">01 / EXPERIENCE</p><h2>Engineering systems that hold up under pressure.</h2></div><div class="timeline"><article class="role"><div class="role-meta"><span>Jul 2024 — Present</span><span>Gurugram, India</span></div><div><h3>Full Stack .NET Developer</h3><p class="company"><a class="company-link" href="https://www.accenture.com/en" target="_blank" rel="noopener noreferrer">Accenture</a> <span>· Packaged App Development Analyst</span></p><p>Developing a fleet-management platform for 50,000+ monthly active users. I work across transaction flows, secure APIs, asynchronous services, and production observability.</p><ul class="impact-list"><li><strong>Transaction performance.</strong> Separated reads and writes with CQRS so read-heavy endpoints could scale independently. P95 latency fell by about 30%.</li><li><strong>Asynchronous messaging.</strong> Moved notification delivery to Azure Service Bus to isolate notification failures from the transaction flow.</li><li><strong>API delivery.</strong> Shipped 15+ JWT-secured REST APIs and Azure Functions jobs through Azure DevOps CI/CD.</li><li><strong>Database performance.</strong> Analyzed SQL Server execution plans and redesigned indexes, cutting query time by 25% on large transactional tables.</li><li><strong>Production reliability.</strong> Diagnosed 50+ incidents with client stakeholders using Application Insights. Repeat downtime incidents fell by 20%.</li><li><strong>AI prototyping and mentoring.</strong> Explored prompt-based fleet analytics with Azure AI and LLMs, and mentored four junior developers through reviews and knowledge-sharing sessions.</li></ul></div></article><article class="role"><div class="role-meta"><span>Jun 2022 — Jul 2024</span><span>Gurugram, India</span></div><div><h3>Full Stack .NET Developer</h3><p class="company"><a class="company-link" href="https://www.infosys.com/" target="_blank" rel="noopener noreferrer">Infosys</a> <span>· Digital Specialist Engineer</span></p><p>Built enterprise applications for a Big Four audit and advisory client, with a focus on scalable services and responsive workflow interfaces.</p><ul class="impact-list"><li><strong>Data access.</strong> Tuned EF Core and LINQ queries and database indexes on high-volume datasets, improving retrieval time by 20%.</li><li><strong>Service development.</strong> Delivered 20+ REST APIs across modular ASP.NET Core microservices supporting complex audit and advisory workflows.</li><li><strong>Frontend delivery.</strong> Built responsive Angular workflow screens with reactive forms, validation, and state management connected to backend services.</li><li><strong>Automated testing.</strong> Added xUnit and Moq tests alongside each feature to improve coverage and reliability.</li></ul></div></article></div></section>
       <section id="work" class="section work">
@@ -97,7 +98,7 @@ import { FireworksComponent } from './fireworks.component';
           </article>
         </div>
       </section>
-      <section id="skills" class="section skills"><div class="section-intro"><p class="eyebrow">03 / EXPERTISE</p><h2>A balanced full-stack practice.</h2></div><div class="skill-grid"><article><h3>Backend & architecture</h3><p>C# · ASP.NET Core · .NET Core · EF Core · REST APIs · JWT · LINQ · CQRS · Microservices</p></article><article><h3>Frontend craft</h3><p>Angular · TypeScript · JavaScript · HTML5 · CSS3 · Reactive Forms</p></article><article><h3>Cloud & delivery</h3><p>Azure App Service · Functions · Service Bus · Blob Storage · Key Vault · Azure DevOps · Docker</p></article><article><h3>Applied AI</h3><p>Azure AI · Generative AI · Retrieval-Augmented Generation (RAG) · OpenAI · Claude API · Prompt Engineering · Python</p></article><article><h3>Data & performance</h3><p>SQL Server · Query Execution Plans · Index Design</p></article><article><h3>Testing & operations</h3><p>xUnit · Moq · Playwright · Application Insights · Git · CI/CD</p></article></div></section>
+      <section id="skills" class="section skills"><div class="section-intro"><p class="eyebrow">03 / EXPERTISE</p><h2>A balanced full-stack practice.</h2></div><div class="skill-grid"><article><h3>Backend & architecture</h3><p class="skill-tags"><span class="skill-chip">C#</span><span class="skill-separator"> · </span><span class="skill-chip">ASP.NET Core</span><span class="skill-separator"> · </span><span class="skill-chip">.NET Core</span><span class="skill-separator"> · </span><span class="skill-chip">EF Core</span><span class="skill-separator"> · </span><span class="skill-chip">REST APIs</span><span class="skill-separator"> · </span><span class="skill-chip">JWT</span><span class="skill-separator"> · </span><span class="skill-chip">LINQ</span><span class="skill-separator"> · </span><span class="skill-chip">CQRS</span><span class="skill-separator"> · </span><span class="skill-chip">Microservices</span></p></article><article><h3>Frontend craft</h3><p class="skill-tags"><span class="skill-chip">Angular</span><span class="skill-separator"> · </span><span class="skill-chip">TypeScript</span><span class="skill-separator"> · </span><span class="skill-chip">JavaScript</span><span class="skill-separator"> · </span><span class="skill-chip">HTML5</span><span class="skill-separator"> · </span><span class="skill-chip">CSS3</span><span class="skill-separator"> · </span><span class="skill-chip">Reactive Forms</span></p></article><article><h3>Cloud & delivery</h3><p class="skill-tags"><span class="skill-chip">Azure App Service</span><span class="skill-separator"> · </span><span class="skill-chip">Functions</span><span class="skill-separator"> · </span><span class="skill-chip">Service Bus</span><span class="skill-separator"> · </span><span class="skill-chip">Blob Storage</span><span class="skill-separator"> · </span><span class="skill-chip">Key Vault</span><span class="skill-separator"> · </span><span class="skill-chip">Azure DevOps</span><span class="skill-separator"> · </span><span class="skill-chip">Docker</span></p></article><article><h3>Applied AI</h3><p class="skill-tags"><span class="skill-chip">Azure AI</span><span class="skill-separator"> · </span><span class="skill-chip">Generative AI</span><span class="skill-separator"> · </span><span class="skill-chip">Retrieval-Augmented Generation (RAG)</span><span class="skill-separator"> · </span><span class="skill-chip">OpenAI</span><span class="skill-separator"> · </span><span class="skill-chip">Claude API</span><span class="skill-separator"> · </span><span class="skill-chip">Prompt Engineering</span><span class="skill-separator"> · </span><span class="skill-chip">Python</span></p></article><article><h3>Data & performance</h3><p class="skill-tags"><span class="skill-chip">SQL Server</span><span class="skill-separator"> · </span><span class="skill-chip">Query Execution Plans</span><span class="skill-separator"> · </span><span class="skill-chip">Index Design</span></p></article><article><h3>Testing & operations</h3><p class="skill-tags"><span class="skill-chip">xUnit</span><span class="skill-separator"> · </span><span class="skill-chip">Moq</span><span class="skill-separator"> · </span><span class="skill-chip">Playwright</span><span class="skill-separator"> · </span><span class="skill-chip">Application Insights</span><span class="skill-separator"> · </span><span class="skill-chip">Git</span><span class="skill-separator"> · </span><span class="skill-chip">CI/CD</span></p></article></div></section>
       <section id="writing" class="section writing" aria-labelledby="writing-heading">
         <div class="section-intro">
           <p class="eyebrow">04 / WRITING</p>
@@ -137,11 +138,11 @@ import { FireworksComponent } from './fireworks.component';
       <section id="recognition" class="section recognition"><p class="eyebrow">05 / RECOGNITION & EDUCATION</p><div><h2>Thoughtful delivery,<br>recognized impact.</h2><div class="recognition-list"><p><strong>Client appreciation</strong><span>Accenture · Critical production fixes</span></p><p><strong>Insta Award</strong><span>Infosys · Consistent high performance</span></p><p><strong>B.Tech (Honours), Computer Science and Engineering</strong><span>Dr. APJ Abdul Kalam Technical University · 2018–2022 · 8.0/10</span></p></div></div></section>
       <section id="contact" class="contact"><p class="eyebrow">06 / CONTACT</p><h2>Have an important system to build?</h2><p>I’m open to conversations about full-stack engineering, Azure architecture, and AI-enabled product work.</p><a class="contact-email" href="mailto:tiwarisaket3&#64;gmail.com">{{ email }}</a>
         <div class="contact-actions">
-          <button type="button" class="button" (click)="copyEmail(); launchFireworks($event, fireworks)">Copy email address</button>
+          <button type="button" class="button" (click)="copyEmail(); launchFireworks($event, fireworks)">Copy email address<svg class="button-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg></button>
           <a class="text-link" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=tiwarisaket3%40gmail.com" target="_blank" rel="noopener noreferrer">Compose in Gmail</a>
         </div>
         <p class="copy-status" [class.is-visible]="copyStatusVisible" role="status">{{ copyStatus }}</p><div class="social"><a href="https://www.linkedin.com/in/tiwarisaket3/" target="_blank" rel="noreferrer">LinkedIn</a><a href="https://github.com/sakthere" target="_blank" rel="noreferrer">GitHub</a><a [href]="resumeUrl" target="_blank">Resume</a></div></section>
-    </main><footer><span>© 2026 Saket Tiwari</span><span>Full Stack .NET Developer · Azure & AI</span></footer>
+    </main><footer class="site-footer"><span>© 2026 Saket Tiwari</span><span>Full Stack .NET Developer · Azure & AI</span></footer>
     <app-telescope/>
     <app-fireworks #fireworks/>
   `,
@@ -168,6 +169,9 @@ export class AppComponent {
   private readonly systemTheme = matchMedia('(prefers-color-scheme: dark)');
 
   constructor() {
+    const destroy = inject(DestroyRef);
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const zone = inject(NgZone);
     const onSystemThemeChange = (event: MediaQueryListEvent) => {
       const root = document.documentElement;
       if (root.dataset['themeSource'] !== 'manual') {
@@ -175,8 +179,11 @@ export class AppComponent {
       }
     };
     this.systemTheme.addEventListener('change', onSystemThemeChange);
-    inject(DestroyRef).onDestroy(() => this.systemTheme.removeEventListener('change', onSystemThemeChange));
-    afterNextRender(() => this.updateActiveSection());
+    destroy.onDestroy(() => this.systemTheme.removeEventListener('change', onSystemThemeChange));
+    afterNextRender(() => {
+      this.updateActiveSection();
+      destroy.onDestroy(zone.runOutsideAngular(() => installVisualPolish(host)));
+    });
   }
 
   @HostListener('window:scroll')
